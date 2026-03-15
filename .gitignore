@@ -1,0 +1,22 @@
+# Maven build folder
+target/
+
+# Compiled Java files
+*.class
+
+# Logs
+*.log
+
+# Node modules
+node_modules/
+
+# Environment variables
+.env
+
+# IDE settings
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db

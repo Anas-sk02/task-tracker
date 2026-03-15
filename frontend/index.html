@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Task Tracker</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app-container">
+    <header>
+        <h1>Task Tracker</h1>
+        <p>Simple CRUD app with Spring Boot &amp; Vanilla JS</p>
+    </header>
+
+    <section class="task-form-section">
+        <h2>Add New Task</h2>
+        <form id="task-form">
+            <div class="form-group">
+                <label for="title">Title</label>
+                <input type="text" id="title" name="title" required placeholder="Enter task title">
+            </div>
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea id="description" name="description" rows="3" placeholder="Enter task description"></textarea>
+            </div>
+            <button type="submit" class="btn primary">Add Task</button>
+        </form>
+        <div id="message" class="message" hidden></div>
+    </section>
+
+    <section class="task-list-section">
+        <div class="list-header">
+            <h2>Tasks</h2>
+            <div class="filters">
+                <label for="status-filter">Filter:</label>
+                <select id="status-filter">
+                    <option value="">All</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Completed">Completed</option>
+                </select>
+            </div>
+        </div>
+
+        <table class="task-table">
+            <thead>
+            <tr>
+                <th>Title</th>
+                <th>Description</th>
+                <th>Status</th>
+                <th>Created</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody id="task-table-body">
+            <!-- Rows will be injected by JS -->
+            </tbody>
+        </table>
+        <p id="empty-state" class="empty-state" hidden>No tasks yet. Add your first task above!</p>
+    </section>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
+
