@@ -1,65 +1,176 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
-    <title>Task Tracker</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Tracker - Final Year Project</title>
+    <!-- Google Fonts: Inter for clean UI typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons for clean UI symbols -->
+    <script src="https://unpkg.com/lucide@latest"></script>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="app-container">
-    <header>
-        <h1>Task Tracker</h1>
-        <p>Simple CRUD app with Spring Boot &amp; Vanilla JS</p>
-    </header>
 
-    <section class="task-form-section">
-        <h2>Add New Task</h2>
-        <form id="task-form">
-            <div class="form-group">
-                <label for="title">Title</label>
-                <input type="text" id="title" name="title" required placeholder="Enter task title">
+    <!-- Main Container -->
+    <div class="app-container">
+        
+        <!-- Navigation Header -->
+        <header class="navbar">
+            <div class="nav-brand">
+                <i data-lucide="check-square" class="brand-icon"></i>
+                <div>
+                    <h1>Task Tracker</h1>
+                </div>
             </div>
-            <div class="form-group">
-                <label for="description">Description</label>
-                <textarea id="description" name="description" rows="3" placeholder="Enter task description"></textarea>
+            
+            <div class="nav-controls">
+                <div id="connection-status" class="status-indicator checking">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Connecting...</span>
+                </div>
+                <button id="theme-toggle" class="btn-theme" title="Toggle Theme">
+                    <i data-lucide="moon" class="theme-icon-dark"></i>
+                    <i data-lucide="sun" class="theme-icon-light"></i>
+                </button>
             </div>
-            <button type="submit" class="btn primary">Add Task</button>
-        </form>
-        <div id="message" class="message" hidden></div>
-    </section>
+        </header>
 
-    <section class="task-list-section">
-        <div class="list-header">
-            <h2>Tasks</h2>
-            <div class="filters">
-                <label for="status-filter">Filter:</label>
-                <select id="status-filter">
-                    <option value="">All</option>
-                    <option value="Pending">Pending</option>
-                    <option value="Completed">Completed</option>
-                </select>
+        <!-- Dashboard Stats Row -->
+        <section class="stats-row" aria-label="Task Stats">
+            <div class="stat-box">
+                <span class="stat-number" id="stat-total">0</span>
+                <span class="stat-title">Total Tasks</span>
             </div>
+            <div class="stat-box pending">
+                <span class="stat-number" id="stat-pending">0</span>
+                <span class="stat-title">Pending</span>
+            </div>
+            <div class="stat-box completed">
+                <span class="stat-number" id="stat-completed">0</span>
+                <span class="stat-title">Completed</span>
+            </div>
+            <div class="stat-box progress-box">
+                <div class="progress-info">
+                    <span class="stat-title">Completion Rate</span>
+                    <span class="progress-percent" id="progress-percentage">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-bar-fill"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dashboard Main Grid -->
+        <div class="dashboard-grid">
+            
+            <!-- Left Side Panel: Task Entry Form -->
+            <aside class="editor-panel">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 id="form-heading">Create New Task</h2>
+                        <p class="card-subtitle">Fill in the fields below to add a new task to the database.</p>
+                    </div>
+                    
+                    <form id="task-form" autocomplete="off">
+                        <input type="hidden" id="edit-task-id">
+                        
+                        <div class="form-group">
+                            <label for="title">Task Title <span class="required">*</span></label>
+                            <input type="text" id="title" required placeholder="e.g. Implement User Authentication">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="description">Description</label>
+                            <textarea id="description" rows="5" placeholder="Enter task details or description here..."></textarea>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="submit" id="btn-submit" class="btn btn-primary">
+                                <i data-lucide="plus-circle"></i>
+                                <span id="submit-text">Add Task</span>
+                            </button>
+                            <button type="button" id="btn-cancel" class="btn btn-secondary" hidden>
+                                Cancel Edit
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </aside>
+
+            <!-- Right Side Panel: Task Database List -->
+            <main class="list-panel">
+                <div class="card">
+                    <!-- List Header with Search & Filter options -->
+                    <div class="list-controls">
+                        <div class="search-box">
+                            <i data-lucide="search" class="search-icon"></i>
+                            <input type="text" id="task-search" placeholder="Search by title or description...">
+                        </div>
+                        
+                        <div class="filters">
+                            <div class="filter-buttons" role="group">
+                                <button type="button" class="filter-btn active" data-filter="all">All</button>
+                                <button type="button" class="filter-btn" data-filter="Pending">Pending</button>
+                                <button type="button" class="filter-btn" data-filter="Completed">Completed</button>
+                            </div>
+                            
+                            <div class="sort-box">
+                                <label for="task-sort">Sort:</label>
+                                <select id="task-sort">
+                                    <option value="newest">Newest First</option>
+                                    <option value="oldest">Oldest First</option>
+                                    <option value="alpha">Alphabetical</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tasks Listing View -->
+                    <div class="tasks-container">
+                        <div id="tasks-list" class="tasks-list">
+                            <!-- Tasks will be rendered here dynamically -->
+                        </div>
+
+                        <!-- Empty state graphic -->
+                        <div id="empty-state" class="empty-state" hidden>
+                            <i data-lucide="clipboard" class="empty-icon"></i>
+                            <h3>No Tasks Found</h3>
+                            <p>There are no tasks matching your filters. Try adding a new task or resetting search.</p>
+                        </div>
+                    </div>
+                </div>
+            </main>
         </div>
 
-        <table class="task-table">
-            <thead>
-            <tr>
-                <th>Title</th>
-                <th>Description</th>
-                <th>Status</th>
-                <th>Created</th>
-                <th>Actions</th>
-            </tr>
-            </thead>
-            <tbody id="task-table-body">
-            <!-- Rows will be injected by JS -->
-            </tbody>
-        </table>
-        <p id="empty-state" class="empty-state" hidden>No tasks yet. Add your first task above!</p>
-    </section>
-</div>
+        <!-- Project Footer -->
+        <footer class="app-footer">
+            <p><strong>Task Tracker Application</strong> - Manage your daily tasks efficiently.</p>
+            <p class="footer-meta">Powered by Spring Boot, JPA & MySQL (Backend) and Vanilla HTML, CSS & JavaScript (Frontend)</p>
+            <p class="copyright">&copy; 2026 Task Tracker. All rights reserved.</p>
+        </footer>
+    </div>
 
-<script src="script.js"></script>
+    <!-- Notification Toasts -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Custom Delete Confirmation Modal -->
+    <div id="confirm-modal" class="modal-backdrop" hidden>
+        <div class="modal-box">
+            <div class="modal-icon">
+                <i data-lucide="alert-triangle"></i>
+            </div>
+            <h3>Delete Task?</h3>
+            <p>Are you sure you want to delete this task from the database? This action cannot be undone.</p>
+            <div class="modal-buttons">
+                <button id="modal-cancel" class="btn btn-secondary">Cancel</button>
+                <button id="modal-confirm" class="btn btn-danger">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
 </body>
 </html>
-
